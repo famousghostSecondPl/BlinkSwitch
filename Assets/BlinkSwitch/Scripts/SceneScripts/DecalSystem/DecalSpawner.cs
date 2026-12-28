@@ -5,7 +5,6 @@ namespace BlinkSwitch
     public sealed class DecalSpawner : MonoBehaviour
     {
         #region Inspector Variables
-        [SerializeField] private 
         #endregion Inspector Variables
 
         #region Unity Methods

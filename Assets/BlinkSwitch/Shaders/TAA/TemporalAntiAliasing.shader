@@ -82,7 +82,8 @@ Shader "BlinkSwitch/TemporalAntiAliasing"
 
             float4 frag (v2f i) : SV_Target
             { 
-                float4 velocity = tex2D(_VelocityTexture, i.uv);
+                float2 uv = i.uv;
+                float4 velocity = tex2D(_VelocityTexture, uv);
 
 
                 float3 minColor = 9999.0f;
@@ -92,10 +93,10 @@ Shader "BlinkSwitch/TemporalAntiAliasing"
                 //With shimmering, but eliminated ghosting
                 if(_TaaVersion == 1)
                 {
-                    float2 previousScreenUv = i.uv + velocity.ba;
+                    float2 previousScreenUv = uv + velocity.ba;
                     float4 previousVelocity = tex2D(_PreviousVelocityTexture, previousScreenUv);
 
-                    float currentDepth = tex2D(_WorldPosFromDepthTexture, i.uv);
+                    float currentDepth = tex2D(_WorldPosFromDepthTexture, uv);
                     float previousDepth = tex2D(_PreviousWorldPositionFromDepth, previousScreenUv);
 
                     // Sample a 3x3 neighborhood to create a box in color space
@@ -103,13 +104,13 @@ Shader "BlinkSwitch/TemporalAntiAliasing"
                     {
                         for(int y = -1; y <= 1; ++y)
                         {
-                            float3 color = RGBtoYCoCg(tex2D(_MainTex, i.uv + (float2(x, y) / _ScreenParams.xy))); 
+                            float3 color = RGBtoYCoCg(tex2D(_MainTex, uv + (float2(x, y) / _ScreenParams.xy))); 
                             minColor = min(minColor, color);
                             maxColor = max(maxColor, color);
                         }
                     }
 
-                    float3 currentColor = RGBtoYCoCg(tex2D(_MainTex, i.uv).rgb);
+                    float3 currentColor = RGBtoYCoCg(tex2D(_MainTex, uv).rgb);
                     float3 previousColor = RGBtoYCoCg(tex2D(_PreviousFrameTexture, previousScreenUv).rgb);
 
                     float3 previousColorClamped = clamp(previousColor, minColor, maxColor);
@@ -136,19 +137,19 @@ Shader "BlinkSwitch/TemporalAntiAliasing"
 
                 if(_TaaVersion == 0)
                 {
-                    float2 previousScreenUv = i.uv + velocity.ba;
+                    float2 previousScreenUv = uv + velocity.ba;
                     float4 previousVelocity = tex2D(_PreviousVelocityTexture, previousScreenUv);
                     for(int x = -1; x <= 1; ++x)
                     {
                         for(int y = -1; y <= 1; ++y)
                         {
-                            float3 color = tex2D(_MainTex, i.uv + (float2(x, y) / _ScreenParams.xy)); 
+                            float3 color = tex2D(_MainTex, uv + (float2(x, y) / _ScreenParams.xy)); 
                             minColor = min(minColor, color);
                             maxColor = max(maxColor, color);
                         }
                     }
 
-                    float currentDepth = tex2D(_WorldPosFromDepthTexture, i.uv);
+                    float currentDepth = tex2D(_WorldPosFromDepthTexture, uv);
                     float previousDepth = tex2D(_PreviousWorldPositionFromDepth, previousScreenUv);
 
                     float3 currentColor = tex2D(_MainTex, i.uv).rgb;
