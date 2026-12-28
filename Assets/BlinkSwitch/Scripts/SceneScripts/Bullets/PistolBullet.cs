@@ -21,16 +21,22 @@ namespace BlinkSwitch
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.gameObject.layer == LayerMask.NameToLayer("Player"))
+            if (other.gameObject.layer == LayerMask.NameToLayer("Player")
+                || other.gameObject.layer == LayerMask.NameToLayer("Zombie"))
             {
                 var playerStats = other.GetComponent<PlayerStats>();
+                var zombieStats = other.GetComponent<ZombieStats>();
                 if (playerStats != null)
                 {
                     playerStats.RegisterDamage(_Settings.Damage);
                 }
+                else if (zombieStats)
+                {
+                    zombieStats.RegisterDamage(_Settings.Damage);
+                }
                 else
                 {
-                    Debug.LogError("[PistolBullet]: Cannot give damage to player");
+                    Debug.LogError("[PistolBullet]: Cannot give damage to enemy");
                 }
             }
             var body = other.GetComponent<Rigidbody>();

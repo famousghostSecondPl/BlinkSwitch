@@ -167,7 +167,8 @@ namespace BlinkSwitch
             _BlinkMaterial.SetTexture(_PostProcessTextureId, _PostProcessEffect.GeneratePostProcess(_DamageTextureResult));
 
             _BlinkMaterial.SetFloat(_BlinkId, _BlinkValue);
-            _BlinkMaterial.SetInt(_PlayersAmountId, BlinkSwitchInstance.Instance.PlayersAmount);
+            var blinkSwitchInstance = BlinkSwitchInstance.Instance;
+            _BlinkMaterial.SetInt(_PlayersAmountId, blinkSwitchInstance == null ? 1 : BlinkSwitchInstance.Instance.PlayersAmount);
             _BlinkMaterial.SetInt(_PlayerIndexId, PlayerInput.playerIndex);
             _BlinkMaterial.SetFloat(_BlurEdgeStrengthId, _BlurEdgeStrength);
             _BlinkMaterial.SetFloat(_CurveStrengthId, _CurveStrength);
