@@ -15,6 +15,7 @@ namespace BlinkSwitch
         public bool IsAlive;
         public float Damage;
         public float DamageRange;
+        public float DamageSpeed;
         #endregion Public Variables
 
         #region Public Methods
@@ -45,6 +46,8 @@ namespace BlinkSwitch
         {
             Health = _ZombieStatsSettings.StartHealth;
             Speed = _ZombieStatsSettings.Speed;
+            DamageRange = _ZombieStatsSettings.DamageRange;
+            DamageSpeed = _ZombieStatsSettings.DamageSpeed;
             IsAlive = true;
         }
         #endregion Unity Methods

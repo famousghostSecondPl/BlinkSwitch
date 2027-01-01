@@ -10,5 +10,7 @@ namespace BlinkSwitch
         public float Speed;
         public float RunningSpeed;
         public float Damage;
+        public float DamageRange;
+        public float DamageSpeed;
     }
 }

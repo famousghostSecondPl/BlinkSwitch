@@ -17,3 +17,5 @@ MonoBehaviour:
   Speed: 4.11
   RunningSpeed: 2
   Damage: 1
+  DamageRange: 1.5
+  DamageSpeed: 1

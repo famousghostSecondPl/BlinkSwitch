@@ -37,6 +37,7 @@ namespace BlinkSwitch
         #region Unity Methods
         void Start()
         {
+            _IsAttacking = false;
             StartCoroutine(FindPlayers());
         }
 
@@ -109,6 +110,7 @@ namespace BlinkSwitch
         #region Private Variables
         private List<GameObject> _Players;
         private int _CurrentPathIndex;
+        private bool _IsAttacking;
         #endregion Private Variables
 
         #region Private Methods
@@ -144,7 +146,10 @@ namespace BlinkSwitch
                 RotateToward(_Player.transform.position);
                 if (Vector3.Distance(_Player.transform.position, transform.position) < _ZombieStats.DamageRange)
                 {
-                    Attack(_Player.GetComponent<PlayerStats>());
+                    if (!_IsAttacking)
+                    {
+                        StartCoroutine(AttackPlayer());
+                    }
                 }
                 else
                 {
@@ -206,6 +211,14 @@ namespace BlinkSwitch
             _Players = FindObjectsByType<GameObject>(
                            FindObjectsSortMode.None
                            ).Where(obj => obj.layer == layer).ToList();
+        }
+
+        private IEnumerator AttackPlayer()
+        {
+            _IsAttacking = true;
+            yield return new WaitForSeconds(_ZombieStats.DamageSpeed);
+            Attack(_Player.GetComponent<PlayerStats>());
+            _IsAttacking = false;
         }
 
         private IEnumerator Die()

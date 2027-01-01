@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BlinkSwitch.ZombieSpawnerSettings
   ZombieCountOnStart: 0
   MaxSpawnedZombieAmount: 30
-  DelayBetweenRounds: 10
+  DelayBetweenRounds: 15
   SpawnZombieDelay: 3
   MaxZombieAmount: 1000
-  ZombieAccumulation: 2
+  ZombieAccumulation: 5
