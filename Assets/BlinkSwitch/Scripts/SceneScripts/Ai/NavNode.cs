@@ -4,7 +4,7 @@ namespace BlinkSwitch
     using System.Collections.Generic;
     using UnityEngine;
 
-    public sealed class NavNode
+    public sealed class NavNode : IComparable<NavNode>
     {
         #region Public Variables
         public List<NavNode> neighbours = new List<NavNode>();
@@ -63,6 +63,34 @@ namespace BlinkSwitch
         public override int GetHashCode()
         {
             return HashCode.Combine(x, y, z);
+        }
+
+        public int CompareTo(NavNode other)
+        {
+            if (other == null)
+                return 1;
+
+            int comparison = fCost.CompareTo(other.fCost);
+
+            if (comparison != 0)
+                return comparison;
+
+            comparison = hCost.CompareTo(other.hCost);
+
+            if (comparison != 0)
+                return comparison;
+
+            comparison = x.CompareTo(other.x);
+
+            if (comparison != 0)
+                return comparison;
+
+            comparison = y.CompareTo(other.y);
+
+            if (comparison != 0)
+                return comparison;
+
+            return z.CompareTo(other.z);
         }
 
         #endregion Public Methods

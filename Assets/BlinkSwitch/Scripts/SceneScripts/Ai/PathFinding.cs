@@ -1,8 +1,6 @@
 namespace BlinkSwitch
 {
-    using System;
     using System.Collections.Generic;
-    using System.Linq;
     using UnityEngine;
 
 
@@ -13,7 +11,7 @@ namespace BlinkSwitch
         #endregion Inspector Variables
 
         #region Public Methods
-        public List<NavNode> OpenList = new List<NavNode>();
+        public SortedSet<NavNode> OpenList = new SortedSet<NavNode>();
         public HashSet<NavNode> ClosedList = new HashSet<NavNode>();
         public List<NavNode> ResultPath = new List<NavNode>();
 
@@ -35,27 +33,14 @@ namespace BlinkSwitch
             ResultPath.Clear();
 
             OpenList.Add(new NavNode(StartNode));
-            NavNode startPathNode = OpenList[0];
+            NavNode startPathNode = OpenList.Min;
             startPathNode.gCost = 0;
             startPathNode.hCost = Vector3.Distance(StartNode.position, TargetNode.position);
             startPathNode.parent = null;
 
             while (OpenList.Count > 0)
             {
-                NavNode currentNode = OpenList[0];
-                foreach (var node in OpenList)
-                {
-                    if(currentNode.CompareNode(node))
-                    {
-                        continue;
-                    }
-                    //compare fcost and if it's equal then compare hcost
-                    if(currentNode.fCost > node.fCost || 
-                        (Mathf.Approximately(node.fCost, currentNode.fCost) &&  currentNode.hCost > node.hCost))
-                    {
-                        currentNode = node;
-                    }
-                }
+                NavNode currentNode = OpenList.Min;
 
                 if(currentNode.CompareNode(TargetNode))
                 {

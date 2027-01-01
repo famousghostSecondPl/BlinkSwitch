@@ -33,7 +33,6 @@ namespace BlinkSwitch
         }
         #endregion Public Methods
 
-
         #region Unity Methods
         void Start()
         {
@@ -48,12 +47,20 @@ namespace BlinkSwitch
                 Death();
                 return;
             }
-            if(_PathFinding == null)
+        }
+
+        private void FixedUpdate()
+        {
+            if(!_ZombieStats.IsAlive)
+            {
+                return;
+            }
+            if (_PathFinding == null)
             {
                 return;
             }
             FindClosestPlayer();
-            if(_Player == null)
+            if (_Player == null)
             {
                 return;
             }
