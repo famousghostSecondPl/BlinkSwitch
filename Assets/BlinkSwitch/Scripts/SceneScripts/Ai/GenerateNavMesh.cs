@@ -24,7 +24,7 @@ namespace BlinkSwitch
         #endregion Inspector Variables
 
         #region Public Variables
-        public GenerateNavMesh Instance;
+        public static GenerateNavMesh Instance;
         public List<NavNode> NavNodes;
         public NavNode[,,] NavNodesGrid;
         #endregion Public Variables
@@ -46,11 +46,6 @@ namespace BlinkSwitch
                 CleanNodes();
                 GenerateNodes();
             }
-        }
-
-        private void Update()
-        {
-            Debug.Log($"Nodes = {NavNodes.Count}");
         }
 
         private void OnDrawGizmos()
