@@ -179,7 +179,7 @@ namespace BlinkSwitch
             NavNodes.Clear();
         }
 
-        private bool ObjectIntersection(NavNode navNode, Collider obj)
+        public bool ObjectIntersection(NavNode navNode, Collider obj)
         {
             Vector3 centerA = navNode.position;
             Vector3 halfA = navNode.size * 0.5f;

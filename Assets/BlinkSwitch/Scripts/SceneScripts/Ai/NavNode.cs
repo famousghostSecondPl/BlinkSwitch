@@ -16,6 +16,11 @@ namespace BlinkSwitch
 
         #region Public Methods
 
+        public bool CompareNode(NavNode node)
+        {
+            return x == node.x && y == node.y && z == node.z;
+        }
+
         #endregion Public Methods
 
         #region Private Variables

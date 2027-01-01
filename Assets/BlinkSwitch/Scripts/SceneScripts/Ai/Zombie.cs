@@ -48,14 +48,14 @@ namespace BlinkSwitch
             }
             _PathFinding.UpdatePath(_Player.transform);
             LookTowards();
-           //GoTowards();
+            FollowGeneratedPath(_PathFinding.ResultPath);
         }
 
         private void OnDrawGizmos()
         {
             if(_PathFinding == null 
-                || _PathFinding.CurrentStartNodeIndex == -1 
-                || _PathFinding.CurrentTargetNodeIndex == -1)
+                || _PathFinding.StartNode == null 
+                || _PathFinding.TargetNode == null)
             {
                 return;
             }
@@ -69,7 +69,7 @@ namespace BlinkSwitch
                 return;
             }
             Gizmos.color = Color.blue;
-            var startNavNode = navNodes[_PathFinding.CurrentStartNodeIndex];
+            var startNavNode = _PathFinding.StartNode.navNode;
             if(startNavNode == null)
             {
                 return;
@@ -78,12 +78,22 @@ namespace BlinkSwitch
 
             Gizmos.color = Color.yellow;
 
-            var targetNavNode = navNodes[_PathFinding.CurrentTargetNodeIndex];
+            var targetNavNode = _PathFinding.TargetNode.navNode;
             if (targetNavNode == null)
             {
                 return;
             }
             Gizmos.DrawCube(targetNavNode.position, targetNavNode.size);
+
+            if(_PathFinding.ResultPath == null || _PathFinding.ResultPath.Count <= 0)
+            {
+                return;
+            }
+            Gizmos.color = Color.red;
+            foreach (var pathNode in _PathFinding.ResultPath)
+            {
+                Gizmos.DrawCube(pathNode.navNode.position, pathNode.navNode.size);
+            }
         }
         #endregion
 
@@ -103,14 +113,31 @@ namespace BlinkSwitch
             transform.LookAt(_Player.transform, transform.up);
         }
 
-        private void GoTowards()
+        private void FollowGeneratedPath(List<PathNode> pathNodes)
         {
-            if(_Player == null)
+            if(GenerateNavMesh.Instance == null)
             {
-                Debug.LogError("Cannot find player");
                 return;
             }
-            var dir = (_Player.transform.position - transform.position).normalized;
+            int index = 0;
+            while (index < pathNodes.Count)
+            {
+                GoTowards(pathNodes[index].navNode.position);
+                if (GenerateNavMesh.Instance.ObjectIntersection(pathNodes[index].navNode, GetComponent<Collider>()))
+                {
+                    index++;
+                }
+            }
+        }
+
+        private void GoTowards(Vector3 closestFieldPos)
+        {
+            if (closestFieldPos == null)
+            {
+                Debug.LogError("Cannot find closestField");
+                return;
+            }
+            var dir = (closestFieldPos - transform.position).normalized;
             transform.position += dir * _ZombieStats.Speed * Time.deltaTime;
         }
 
