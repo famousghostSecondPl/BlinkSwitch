@@ -20,8 +20,7 @@ namespace BlinkSwitch
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.gameObject.layer == LayerMask.NameToLayer("Player")
-                || other.gameObject.layer == LayerMask.NameToLayer("Zombie"))
+            if (other.gameObject.layer == LayerMask.NameToLayer("Zombie"))
             {
                 var playerStats = other.GetComponent<PlayerStats>();
                 var zombieStats = other.GetComponent<ZombieStats>();

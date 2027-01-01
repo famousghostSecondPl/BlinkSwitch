@@ -1,5 +1,6 @@
 namespace BlinkSwitch
 {
+    using System;
     using System.Collections;
     using System.Collections.Generic;
     using System.Linq;
@@ -17,8 +18,20 @@ namespace BlinkSwitch
         #endregion Inspector Variables
 
         #region Public Variables
-
+        public Action UpdateKilledZombies;
         #endregion Public Variables
+
+        #region Public Methods
+        public bool IsAlive()
+        {
+            return _ZombieStats.IsAlive;
+        }
+
+        public void RestartStats()
+        {
+            _ZombieStats.RestartHealth();
+        }
+        #endregion Public Methods
 
 
         #region Unity Methods
@@ -44,7 +57,7 @@ namespace BlinkSwitch
                 return;
             }
             _PathFinding.UpdatePath(_Player.transform);
-            FollowGeneratedPath(_PathFinding.ResultPath);
+            FollowPlayer(_PathFinding.ResultPath);
         }
 
         private void OnDrawGizmos()
@@ -115,7 +128,7 @@ namespace BlinkSwitch
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, t);
         }
 
-        private void FollowGeneratedPath(List<PathNode> pathNodes)
+        private void FollowPlayer(List<PathNode> pathNodes)
         {
             if (pathNodes == null)
             {
@@ -129,7 +142,14 @@ namespace BlinkSwitch
             else
             {
                 RotateToward(_Player.transform.position);
-                GoTowards(_Player.transform.position);
+                if (Vector3.Distance(_Player.transform.position, transform.position) < _ZombieStats.DamageRange)
+                {
+                    Attack(_Player.GetComponent<PlayerStats>());
+                }
+                else
+                {
+                    GoTowards(_Player.transform.position);
+                }
             }
         }
 
@@ -144,9 +164,19 @@ namespace BlinkSwitch
             transform.position += dir * _ZombieStats.Speed * Time.deltaTime;
         }
 
+        private void Attack(PlayerStats playerStats)
+        {
+            if(playerStats == null)
+            {
+                return;
+            }
+            playerStats.RegisterDamage(_ZombieStats.Damage);
+        }
+
         private void Death()
         {
             _Body.constraints = RigidbodyConstraints.None;
+            StartCoroutine(Die());
         }
 
         private void FindClosestPlayer()
@@ -176,6 +206,16 @@ namespace BlinkSwitch
             _Players = FindObjectsByType<GameObject>(
                            FindObjectsSortMode.None
                            ).Where(obj => obj.layer == layer).ToList();
+        }
+
+        private IEnumerator Die()
+        {
+            yield return new WaitForSeconds(3.0f);
+            if (UpdateKilledZombies != null)
+            { 
+                UpdateKilledZombies.Invoke();
+            }
+            gameObject.SetActive(false);
         }
 
         #endregion Private Methods

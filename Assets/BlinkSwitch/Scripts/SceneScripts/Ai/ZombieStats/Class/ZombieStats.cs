@@ -14,6 +14,7 @@ namespace BlinkSwitch
         public float Speed;
         public bool IsAlive;
         public float Damage;
+        public float DamageRange;
         #endregion Public Variables
 
         #region Public Methods

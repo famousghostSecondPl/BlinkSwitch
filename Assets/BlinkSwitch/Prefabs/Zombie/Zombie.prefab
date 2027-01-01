@@ -105,6 +105,7 @@ GameObject:
   - component: {fileID: 560347188868440716}
   - component: {fileID: 1462072204576783789}
   - component: {fileID: 4950603301876955489}
+  - component: {fileID: 6113542197104946330}
   m_Layer: 7
   m_Name: Zombie
   m_TagString: Untagged
@@ -265,5 +266,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlinkSwitch.Zombie
   _Player: {fileID: 0}
+  _PathFinding: {fileID: 6113542197104946330}
   _ZombieStats: {fileID: 1462072204576783789}
   _Body: {fileID: 560347188868440716}
+  _TurnSpeed: 8
+--- !u!114 &6113542197104946330
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4223569692805093734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a674a4bdd7f4c548bcfb5576a008c0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BlinkSwitch.PathFinding
+  OpenList: []
+  ResultPath: []
+  StartNode:
+    gCost: 0
+    hCost: 0
+  TargetNode:
+    gCost: 0
+    hCost: 0

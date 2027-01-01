@@ -21,8 +21,7 @@ namespace BlinkSwitch
 
         private void OnTriggerEnter(Collider other)
         {
-            if(other.gameObject.layer == LayerMask.NameToLayer("Player")
-                || other.gameObject.layer == LayerMask.NameToLayer("Zombie"))
+            if(other.gameObject.layer == LayerMask.NameToLayer("Zombie"))
             {
                 var playerStats = other.GetComponent<PlayerStats>();
                 var zombieStats = other.GetComponent<ZombieStats>();
@@ -33,7 +32,7 @@ namespace BlinkSwitch
                 }
                 else if (zombieStats)
                 {
-                    float distance = (playerStats.transform.position - this.transform.position).magnitude;
+                    //float distance = (playerStats.transform.position - this.transform.position).magnitude;
                     zombieStats.RegisterDamage(_Settings.Damage);
                 }
                 else
