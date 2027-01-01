@@ -5,6 +5,7 @@ TagManager:
   serializedVersion: 3
   tags:
   - DirectionalLight
+  - Floor
   layers:
   - Default
   - TransparentFX
