@@ -1,13 +1,9 @@
 namespace BlinkSwitch
 {
-    using NUnit.Framework;
     using System.Collections;
     using System.Collections.Generic;
     using System.Linq;
-    using Unity.AI.Navigation.LowLevel;
     using UnityEngine;
-    using UnityEngine.Timeline;
-    using UnityEngine.UIElements;
 
     public sealed class Zombie : MonoBehaviour
     {
@@ -17,6 +13,7 @@ namespace BlinkSwitch
         [SerializeField] private PathFinding _PathFinding;
         [SerializeField] private ZombieStats _ZombieStats;
         [SerializeField] private Rigidbody _Body;
+        [SerializeField] private float _TurnSpeed;
         #endregion Inspector Variables
 
         #region Public Variables
@@ -47,7 +44,6 @@ namespace BlinkSwitch
                 return;
             }
             _PathFinding.UpdatePath(_Player.transform);
-            LookTowards();
             FollowGeneratedPath(_PathFinding.ResultPath);
         }
 
@@ -99,34 +95,41 @@ namespace BlinkSwitch
 
         #region Private Variables
         private List<GameObject> _Players;
+        private int _CurrentPathIndex;
         #endregion Private Variables
 
         #region Private Methods
 
-        private void LookTowards()
+
+        public void RotateToward(Vector3 nextPosition)
         {
-            if(_Player == null)
-            {
-                Debug.LogError("Cannot find player");
+            Vector3 direction = nextPosition - transform.position;
+            direction.y = 0f;
+
+            if (direction.sqrMagnitude < 0.0001f)
                 return;
-            }
-            transform.LookAt(_Player.transform, transform.up);
+
+            Quaternion targetRotation = Quaternion.LookRotation(direction);
+            float t = 1f - Mathf.Exp(-_TurnSpeed * Time.deltaTime);
+
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, t);
         }
 
         private void FollowGeneratedPath(List<PathNode> pathNodes)
         {
-            if(GenerateNavMesh.Instance == null)
+            if (pathNodes == null)
             {
                 return;
             }
-            int index = 0;
-            while (index < pathNodes.Count)
+            if (pathNodes.Count > 1)
             {
-                GoTowards(pathNodes[index].navNode.position);
-                if (GenerateNavMesh.Instance.ObjectIntersection(pathNodes[index].navNode, GetComponent<Collider>()))
-                {
-                    index++;
-                }
+                RotateToward(pathNodes[1].navNode.position);
+                GoTowards(pathNodes[1].navNode.position);
+            }
+            else
+            {
+                RotateToward(_Player.transform.position);
+                GoTowards(_Player.transform.position);
             }
         }
 
