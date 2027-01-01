@@ -2,32 +2,9 @@ namespace BlinkSwitch
 {
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using UnityEngine;
 
-    [Serializable]
-    public class PathNode
-    {
-        public NavNode navNode;
-        public float fCost => gCost + hCost;
-        public float gCost;
-        public float hCost;
-        public PathNode parent;
-
-        public void AddNavNode(NavNode _navNode)
-        {
-            navNode = _navNode;
-        }
-
-        public void SetGCost(float _gCost)
-        {
-            gCost = _gCost;
-        }
-
-        public void SetHCost(float _hCost)
-        {
-            hCost = _hCost;
-        }
-    }
 
     public sealed class PathFinding : MonoBehaviour
     {
@@ -36,14 +13,13 @@ namespace BlinkSwitch
         #endregion Inspector Variables
 
         #region Public Methods
-        public List<PathNode> OpenList = new List<PathNode>();
+        public List<NavNode> OpenList = new List<NavNode>();
         public HashSet<NavNode> ClosedList = new HashSet<NavNode>();
-        public Dictionary<NavNode, PathNode> SearchNodes = new Dictionary<NavNode, PathNode>();
-        public List<PathNode> ResultPath = new List<PathNode>();
+        public List<NavNode> ResultPath = new List<NavNode>();
 
         //TOOD: remove this temporary debug things
-        public PathNode StartNode;
-        public PathNode TargetNode;
+        public NavNode StartNode;
+        public NavNode TargetNode;
 
         public bool UpdatePath(Transform closestPlayer)
         {
@@ -55,96 +31,68 @@ namespace BlinkSwitch
 
             // Reset search data for this pathfinding request.
             OpenList.Clear();
-            SearchNodes.Clear();
             ClosedList.Clear();
             ResultPath.Clear();
 
-            // 1. Initialize starting node.
-            PathNode startPathNode = new PathNode()
-            {
-                navNode = StartNode.navNode,
-                gCost = 0.0f,
-                hCost = Vector3.Distance(
-                    StartNode.navNode.position,
-                    TargetNode.navNode.position
-                ),
-                parent = null
-            };
+            OpenList.Add(new NavNode(StartNode));
+            NavNode startPathNode = OpenList[0];
+            startPathNode.gCost = 0;
+            startPathNode.hCost = Vector3.Distance(StartNode.position, TargetNode.position);
+            startPathNode.parent = null;
 
-            OpenList.Add(startPathNode);
-            SearchNodes.Add(StartNode.navNode, startPathNode);
-
-            // 2. Main A* loop.
             while (OpenList.Count > 0)
             {
-                // Find node with the lowest F cost.
-                PathNode currentNode = OpenList[0];
-
-                foreach (PathNode node in OpenList)
+                NavNode currentNode = OpenList[0];
+                foreach (var node in OpenList)
                 {
-                    if (node.fCost < currentNode.fCost ||
-                        (Mathf.Approximately(node.fCost, currentNode.fCost) &&
-                         node.hCost < currentNode.hCost))
+                    if(currentNode.CompareNode(node))
+                    {
+                        continue;
+                    }
+                    //compare fcost and if it's equal then compare hcost
+                    if(currentNode.fCost > node.fCost || 
+                        (Mathf.Approximately(node.fCost, currentNode.fCost) &&  currentNode.hCost > node.hCost))
                     {
                         currentNode = node;
                     }
                 }
 
-                // 3. Check if we reached the destination.
-                if (currentNode.navNode.CompareNode(TargetNode.navNode))
+                if(currentNode.CompareNode(TargetNode))
                 {
-                    ReconstructPath(currentNode);
-                    return true;
+                    return ReconstructPath(currentNode);
                 }
 
-                // 4. Move current node from Open to Closed.
                 OpenList.Remove(currentNode);
-                ClosedList.Add(currentNode.navNode);
+                ClosedList.Add(currentNode);
 
-                // 5. Evaluate neighbours.
-                foreach (NavNode neighbour in currentNode.navNode.neighbours)
+                foreach (var neighbour in currentNode.neighbours)
                 {
-                    if (ClosedList.Contains(neighbour))
-                        continue;
-
-                    float movementCost = Vector3.Distance(
-                        currentNode.navNode.position,
-                        neighbour.position
-                    );
-
-                    float newGCost = currentNode.gCost + movementCost;
-
-                    // Get or create search information for this neighbour.
-                    if (!SearchNodes.TryGetValue(neighbour, out PathNode neighbourPath))
+                    if(ClosedList.Contains(neighbour))
                     {
-                        neighbourPath = new PathNode()
-                        {
-                            navNode = neighbour,
-                            gCost = float.PositiveInfinity
-                        };
-
-                        SearchNodes.Add(neighbour, neighbourPath);
+                        continue;
                     }
 
-                    // 6. Check whether we found a better route.
-                    if (newGCost < neighbourPath.gCost)
+                    if (OpenList.Contains(neighbour))
                     {
-                        neighbourPath.gCost = newGCost;
+                        float tentativeGCost = currentNode.gCost + Vector3.Distance(currentNode.position, neighbour.position);
 
-                        neighbourPath.hCost = Vector3.Distance(
-                            neighbour.position,
-                            TargetNode.navNode.position
-                        );
-
-                        neighbourPath.parent = currentNode;
-
-                        // Only add it if it isn't already waiting for evaluation.
-                        if (!OpenList.Contains(neighbourPath))
+                        if (tentativeGCost < neighbour.gCost)
                         {
-                            OpenList.Add(neighbourPath);
+                            neighbour.gCost = tentativeGCost;
+                            neighbour.hCost = Vector3.Distance(neighbour.position, TargetNode.position);
+                            neighbour.parent = currentNode;
                         }
                     }
+                    else
+                    {
+                        neighbour.gCost =
+                            Vector3.Distance(currentNode.position, neighbour.position) + currentNode.gCost;
+                        neighbour.hCost = Vector3.Distance(neighbour.position, TargetNode.position);
+                        neighbour.parent = currentNode;
+                        OpenList.Add(new NavNode(neighbour));
+                    }
                 }
+
             }
 
             // OpenList is empty: no path exists.
@@ -181,19 +129,16 @@ namespace BlinkSwitch
             return currentIndex;
         }
 
-        private void ReconstructPath(PathNode target)
+        private bool ReconstructPath(NavNode node)
         {
             ResultPath.Clear();
-
-            PathNode current = target;
-
-            while (current != null)
+            while(node != null)
             {
-                ResultPath.Add(current);
-                current = current.parent;
+                ResultPath.Add(node);
+                node = node.parent;
             }
-
             ResultPath.Reverse();
+            return true;
         }
 
         private bool CalculateStartEndTargetNode(Transform closesPlayer)
@@ -222,10 +167,8 @@ namespace BlinkSwitch
                 Debug.LogError("Wrong start or target node index");
                 return false;
             }
-            StartNode = new PathNode();
-            TargetNode = new PathNode();
-            StartNode.AddNavNode(navNodes[currentStartNodeId]);
-            TargetNode.AddNavNode(navNodes[currentTargetNodeId]);
+            StartNode = navNodes[currentStartNodeId];
+            TargetNode = navNodes[currentTargetNodeId];
             return true;
 
         }

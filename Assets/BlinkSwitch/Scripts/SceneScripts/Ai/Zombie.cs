@@ -79,7 +79,7 @@ namespace BlinkSwitch
                 return;
             }
             Gizmos.color = Color.blue;
-            var startNavNode = _PathFinding.StartNode.navNode;
+            var startNavNode = _PathFinding.StartNode;
             if(startNavNode == null)
             {
                 return;
@@ -88,7 +88,7 @@ namespace BlinkSwitch
 
             Gizmos.color = Color.yellow;
 
-            var targetNavNode = _PathFinding.TargetNode.navNode;
+            var targetNavNode = _PathFinding.TargetNode;
             if (targetNavNode == null)
             {
                 return;
@@ -102,7 +102,7 @@ namespace BlinkSwitch
             Gizmos.color = Color.red;
             foreach (var pathNode in _PathFinding.ResultPath)
             {
-                Gizmos.DrawCube(pathNode.navNode.position, pathNode.navNode.size);
+                Gizmos.DrawCube(pathNode.position, pathNode.size);
             }
         }
         #endregion
@@ -130,16 +130,16 @@ namespace BlinkSwitch
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, t);
         }
 
-        private void FollowPlayer(List<PathNode> pathNodes)
+        private void FollowPlayer(List<NavNode> navNodes)
         {
-            if (pathNodes == null)
+            if (navNodes == null)
             {
                 return;
             }
-            if (pathNodes.Count > 1)
+            if (navNodes.Count > 1)
             {
-                RotateToward(pathNodes[1].navNode.position);
-                GoTowards(pathNodes[1].navNode.position);
+                RotateToward(navNodes[1].position);
+                GoTowards(navNodes[1].position);
             }
             else
             {

@@ -1,5 +1,6 @@
 namespace BlinkSwitch
 {
+    using System;
     using System.Collections.Generic;
     using UnityEngine;
 
@@ -12,13 +13,56 @@ namespace BlinkSwitch
         public int z;
         public Vector3 position;
         public Vector3 size;
+        public float gCost;
+        public float hCost;
+        public float fCost => gCost + hCost;
+        public NavNode parent;
         #endregion Public Variables
 
         #region Public Methods
 
+        public NavNode()
+        {
+            neighbours.Clear();
+            x = 0;
+            y = 0;
+            z = 0;
+            position = Vector3.zero;
+            size = Vector3.zero;
+            gCost = 0.0f;
+            hCost = 0.0f;
+            parent = null;
+        }
+
+        public NavNode(NavNode other)
+        {
+            neighbours = new List<NavNode>(other.neighbours);
+            x = other.x;
+            y = other.y;
+            z = other.z;
+            position = other.position;
+            size = other.size;
+            gCost = other.gCost;
+            hCost = other.hCost;
+            parent = other.parent;
+        }
+
         public bool CompareNode(NavNode node)
         {
             return x == node.x && y == node.y && z == node.z;
+        }
+
+        public override bool Equals(object obj)
+        {
+            if (obj is not NavNode other)
+                return false;
+
+            return CompareNode(other);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(x, y, z);
         }
 
         #endregion Public Methods
