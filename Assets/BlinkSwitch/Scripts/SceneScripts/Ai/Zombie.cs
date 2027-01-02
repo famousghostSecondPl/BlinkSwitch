@@ -70,6 +70,8 @@ namespace BlinkSwitch
 
         private void OnDrawGizmos()
         {
+            //In order to draw debug elements uncommment this method
+            //return;
             if(_PathFinding == null 
                 || _PathFinding.StartNode == null 
                 || _PathFinding.TargetNode == null)

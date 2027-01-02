@@ -50,6 +50,8 @@ namespace BlinkSwitch
 
         private void OnDrawGizmos()
         {
+            //In order to draw debug elements uncommment this method
+            //return;
             Gizmos.color = Color.blue;
             Gizmos.DrawWireCube(transform.position, transform.localScale);
             if (NavNodes == null)
