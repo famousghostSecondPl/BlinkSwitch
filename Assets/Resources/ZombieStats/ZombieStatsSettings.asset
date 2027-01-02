@@ -19,3 +19,4 @@ MonoBehaviour:
   Damage: 1
   DamageRange: 1.5
   DamageSpeed: 1
+  RotationSpeed: 4

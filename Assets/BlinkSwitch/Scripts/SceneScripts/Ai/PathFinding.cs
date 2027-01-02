@@ -147,41 +147,76 @@ namespace BlinkSwitch
 
         #region Private Methods
 
-        private Vector2Int FindClosestNode(Vector3 pos1, Vector3 pos2)
+        private Vector3Int WorldToGrid(Vector3 worldPosition)
+        {
+            Vector3 gridOrigin =
+                GenerateNavMesh.Instance.transform.position -
+                0.5f * GenerateNavMesh.Instance.transform.localScale;
+
+            float accuracy = GenerateNavMesh.Instance.MeshAccuracy;
+
+            return new Vector3Int(
+                Mathf.FloorToInt((worldPosition.x - gridOrigin.x) / accuracy),
+                Mathf.FloorToInt((worldPosition.y - gridOrigin.y) / accuracy),
+                Mathf.FloorToInt((worldPosition.z - gridOrigin.z) / accuracy)
+            );
+        }
+
+        private NavNode FindClosestNode(Vector3 worldPosition, int searchRadius = 3)
         {
             if (GenerateNavMesh.Instance == null)
             {
-                return -Vector2Int.one;
+                return null;
             }
-            var navNodes = GenerateNavMesh.Instance.NavNodes;
-            if (navNodes == null)
-            {
-                Debug.Log("Cannot find path, because nav mesh does not exists");
-                return -Vector2Int.one;
-            }
-            float distance1 = float.MaxValue;
-            float distance2 = float.MaxValue;
-            int startIndex = -1;
-            int endIndex = -1;
-            for (int i = 0; i < navNodes.Count; ++i)
-            {
-                var dir1 = navNodes[i].position - pos1;
-                var tmpSqrDist1 = Vector3.Dot(dir1, dir1);
-                if (distance1 > tmpSqrDist1)
-                {
-                    distance1 = tmpSqrDist1;
-                    startIndex = i;
-                }
+            Vector3Int center = WorldToGrid(worldPosition);
 
-                var dir2 = navNodes[i].position - pos2;
-                var tmpSqrDist2 = Vector3.Dot(dir2, dir2);
-                if (distance2 > tmpSqrDist2)
+            var nodeGrid = GenerateNavMesh.Instance.NavNodesGrid;
+
+            NavNode closestNode = null;
+            float closestDistance = float.MaxValue;
+
+            for (int x = -searchRadius; x <= searchRadius; ++x)
+            {
+                for (int y = -searchRadius; y <= searchRadius; ++y)
                 {
-                    distance2 = tmpSqrDist2;
-                    endIndex = i;
+                    for (int z = -searchRadius; z <= searchRadius; ++z)
+                    {
+                        int gridX = center.x + x;
+                        int gridY = center.y + y;
+                        int gridZ = center.z + z;
+
+                        if (!IsInsideGrid(gridX, gridY, gridZ))
+                            continue;
+
+                        NavNode node = nodeGrid[gridX, gridY, gridZ];
+
+                        if (node == null)
+                            continue;
+
+                        float distance = (node.position - worldPosition).sqrMagnitude;
+
+                        if (distance < closestDistance)
+                        {
+                            closestDistance = distance;
+                            closestNode = node;
+                        }
+                    }
                 }
             }
-            return new Vector2Int(startIndex, endIndex);
+
+            return closestNode;
+        }
+
+        private bool IsInsideGrid(int x, int y, int z)
+        {
+            if (GenerateNavMesh.Instance == null)
+            {
+                return false;
+            }
+            var navGrid = GenerateNavMesh.Instance.NavNodesGrid;
+            return x >= 0 && x < navGrid.GetLength(0) &&
+                   y >= 0 && y < navGrid.GetLength(1) &&
+                   z >= 0 && z < navGrid.GetLength(2);
         }
 
         private bool ReconstructPath(PathNode node)
@@ -202,33 +237,21 @@ namespace BlinkSwitch
             return true;
         }
 
-        private bool CalculateStartEndTargetNode(Transform closesPlayer)
+        private bool CalculateStartEndTargetNode(Transform closestPlayer)
         {
-            Vector2Int startAndEndIndex = FindClosestNode(transform.position, closesPlayer.position);
-            if (startAndEndIndex.x == -1 || startAndEndIndex.y == -1)
+            StartNode = FindClosestNode(transform.position);
+            if(StartNode == null)
             {
-                return false;
-            }
-            if (GenerateNavMesh.Instance == null)
-            {
-                Debug.LogError("Cannot update path, because nav mesh does not exists");
+                Debug.LogError("Cannot find start node");
                 return false;
             }
 
-            var navNodes = GenerateNavMesh.Instance.NavNodes;
-            if (navNodes == null || navNodes.Count <= 0)
+            TargetNode = FindClosestNode(closestPlayer.position);
+            if (TargetNode == null)
             {
-                Debug.LogError("Cannot update path, because nav nodes are not spawned");
+                Debug.LogError("Cannot find target node");
                 return false;
             }
-            if (startAndEndIndex.x < 0 || startAndEndIndex.x >= navNodes.Count
-                || startAndEndIndex.y < 0 || startAndEndIndex.y >= navNodes.Count)
-            {
-                Debug.LogError("Wrong start or target node index");
-                return false;
-            }
-            StartNode = navNodes[startAndEndIndex.x];
-            TargetNode = navNodes[startAndEndIndex.y];
             return true;
 
         }

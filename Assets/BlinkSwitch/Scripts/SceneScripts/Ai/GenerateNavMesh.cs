@@ -27,6 +27,7 @@ namespace BlinkSwitch
         public static GenerateNavMesh Instance;
         public List<NavNode> NavNodes;
         public NavNode[,,] NavNodesGrid;
+        public float MeshAccuracy => _MeshAccuracy;
         #endregion Public Variables
 
         #region Unity Methods

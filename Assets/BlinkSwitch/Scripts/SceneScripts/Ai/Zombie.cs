@@ -14,7 +14,6 @@ namespace BlinkSwitch
         [SerializeField] private PathFinding _PathFinding;
         [SerializeField] private ZombieStats _ZombieStats;
         [SerializeField] private Rigidbody _Body;
-        [SerializeField] private float _TurnSpeed;
         #endregion Inspector Variables
 
         #region Public Variables
@@ -134,7 +133,7 @@ namespace BlinkSwitch
                 return;
 
             Quaternion targetRotation = Quaternion.LookRotation(direction);
-            float t = 1f - Mathf.Exp(-_TurnSpeed * Time.deltaTime);
+            float t = 1f - Mathf.Exp(-_ZombieStats.RotationSpeed * Time.deltaTime);
 
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, t);
         }
